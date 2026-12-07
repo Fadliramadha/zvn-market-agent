@@ -10,6 +10,8 @@ tiap jam dan mau di-alert kalau ada gerakan besar — tanpa harus buka chart ter
 Contoh: ketik `harga PULSE berapa?` atau `/price BTC`, agen menjawab harga, 24h %,
 market cap, dan volume — dari data CMC, bukan dari ingatan model.
 
+![Demo CLI Zvn Market Agent](demo.gif)
+
 ## Fitur
 
 | Perintah | Fungsi |
