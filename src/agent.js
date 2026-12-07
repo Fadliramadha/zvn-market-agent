@@ -22,7 +22,9 @@ export const HELP_TEXT = [
 
 function fmtUsd(n) {
   if (n === null || n === undefined) return '-';
-  return '$' + Number(n).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const v = Number(n);
+  if (v !== 0 && Math.abs(v) < 0.01) return '$' + v.toPrecision(3);
+  return '$' + v.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
 function fmtPct(n) {
   if (n === null || n === undefined) return '-';
@@ -71,7 +73,7 @@ export function formatMarket(data) {
     'Kondisi pasar (CoinMarketCap):',
     `Total market cap: ${fmtBig(q.total_market_cap)}`,
     `Volume 24h: ${fmtBig(q.total_volume_24h)}`,
-    `Dominasi BTC: ${Number(q.btc_dominance).toFixed(1)}% | ETH: ${Number(q.eth_dominance).toFixed(1)}%`,
+    `Dominasi BTC: ${Number(data.btc_dominance).toFixed(1)}% | ETH: ${Number(data.eth_dominance).toFixed(1)}%`,
   ].join('\n');
 }
 

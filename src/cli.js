@@ -5,7 +5,8 @@ import readline from 'node:readline';
 import { handleMessage, HELP_TEXT } from './agent.js';
 import { addWatch, removeWatch, startWatcher } from './watch.js';
 
-if (!process.env.CMC_API_KEY) {
+const IS_LOCAL_PROXY = /^https?:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(process.env.CMC_BASE_URL || '');
+if (!process.env.CMC_API_KEY && !IS_LOCAL_PROXY) {
   console.error('CMC_API_KEY belum diisi di .env. Lihat API-KEY-STEPS.md.');
   process.exit(1);
 }

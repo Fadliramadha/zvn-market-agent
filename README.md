@@ -49,68 +49,67 @@ Semua endpoint di bawah dipakai eksplisit oleh `src/cmc.js`:
 
 | Endpoint | Dipakai untuk | Fungsi |
 |---|---|---|
-| `/v2/cryptocurrency/quotes/latest` | Harga + 24h % + market cap + volume satu/beberapa simbol | `getQuotes()` — perintah `/price`, dan harga acuan watch |
-| `/v2/cryptocurrency/listings/latest` | Top coin by market cap; gainers/losers 24h (sort by `percent_change_24h`) | `getTop()`, `getMovers()` — `/top`, `/movers` |
-| `/v2/cryptocurrency/info` | Metadata coin (nama, deskripsi, website, logo) — dipakai untuk memperkaya jawaban `/price` | `getInfo()` |
-| `/v2/cryptocurrency/ohlcv/historical` | OHLCV historis (konteks tren 7 hari terakhir) | `getHistorical()` |
-| `/v2/cryptocurrency/market-pairs/latest` | Exchange mana yang memperdagangkan simbol ini | `getMarketPairs()` |
-| `/v2/global-metrics/quotes/latest` | Total market cap, volume 24h, dominasi BTC/ETH | `getGlobalMetrics()` — `/market` |
-| `/v2/cryptocurrency/price-performance-stats/latest` | Performa 1h/24h/7d/30d/90d/1y per simbol | `getPricePerformance()` |
+| `/v1/cryptocurrency/quotes/latest` | Harga + 24h % + market cap + volume satu/beberapa simbol | `getQuotes()` — perintah `/price`, dan harga acuan watch |
+| `/v1/cryptocurrency/listings/latest` | Top coin by market cap; gainers/losers 24h (100 coin terlikuid, diurutkan client-side) | `getTop()`, `getMovers()` — `/top`, `/movers` |
+| `/v1/cryptocurrency/info` | Metadata coin (nama, deskripsi, website, logo) — dipakai untuk memperkaya jawaban `/price` | `getInfo()` |
+| `/v1/cryptocurrency/ohlcv/historical` | OHLCV historis (konteks tren 7 hari terakhir) | `getHistorical()` |
+| `/v1/cryptocurrency/market-pairs/latest` | Exchange mana yang memperdagangkan simbol ini | `getMarketPairs()` |
+| `/v1/global-metrics/quotes/latest` | Total market cap, volume 24h, dominasi BTC/ETH | `getGlobalMetrics()` — `/market` |
+| `/v1/cryptocurrency/price-performance-stats/latest` | Performa 1h/24h/7d/30d/90d/1y per simbol | `getPricePerformance()` |
 
-## Contoh panggilan + respons (contoh statis dari dokumentasi CMC)
+## Contoh panggilan + respons (live, 7 Des 2026)
 
-> **Catatan:** contoh di bawah ini ditulis dari dokumentasi CMC, BUKAN hasil panggilan
-> API sungguhan — belum ada key saat repo ini dibuat. Respons live akan dilampirkan
-> setelah key didapat dan diuji.
+> Contoh di bawah adalah hasil panggilan API sungguhan (7 Des 2026, ~23:00 WIB),
+> bukan contoh statis. Angka berubah tiap menit; bentuk responsnya tetap.
 
-### 1. Quotes — `GET /v2/cryptocurrency/quotes/latest?symbol=BTC`
+### 1. Quotes — `GET /v1/cryptocurrency/quotes/latest?symbol=BTC`
 
-```json
-{
-  "status": { "error_code": 0, "error_message": null },
-  "data": {
-    "BTC": {
-      "id": 1,
-      "name": "Bitcoin",
-      "symbol": "BTC",
-      "quote": {
-        "USD": {
-          "price": 92412.55,
-          "volume_24h": 48231000000,
-          "percent_change_1h": 0.42,
-          "percent_change_24h": 2.31,
-          "percent_change_7d": -1.84,
-          "market_cap": 1835120000000
-        }
-      }
-    }
-  }
-}
+Agen menjawab pertanyaan natural `"harga BTC berapa?"`:
+
+```
+Bitcoin (BTC)
+Harga: $47,792.4
+24h: +2.88% | 7d: -18.96%
+Market cap: $961.58B
+Volume 24h: $45.24B
 ```
 
-Agen menjawab: `Bitcoin (BTC) — Harga: $92,412.55 — 24h: +2.31% | 7d: -1.84% — Market cap: $1.84T — Volume 24h: $48.23B`
+### 2. Listings — `GET /v1/cryptocurrency/listings/latest?limit=100&sort=market_cap`
 
-### 2. Listings — `GET /v2/cryptocurrency/listings/latest?limit=10&sort=market_cap`
+Dipakai `/top` dan `/movers`. Untuk movers, 100 coin terlikuid diurutkan
+client-side by `percent_change_24h` (sort server-side by persen mengembalikan
+microcap tidak likuid — lihat catatan di bawah). Hasil live `/movers`:
 
-Respons: array coin terurut market cap, masing-masing dengan `quote.USD` (price,
-`percent_change_24h`, `market_cap`, `volume_24h`) — dipakai `/top` dan `/movers`.
-
-### 3. Global metrics — `GET /v2/global-metrics/quotes/latest`
-
-```json
-{
-  "data": {
-    "quote": {
-      "USD": {
-        "total_market_cap": 3180000000000,
-        "total_volume_24h": 98500000000,
-        "btc_dominance": 58.4,
-        "eth_dominance": 12.1
-      }
-    }
-  }
-}
 ```
+Top gainers 24h:
+  ▲ M +24.44% — $0.64
+  ▲ KAS +13.28% — $0.03
+  ▲ PIEVERSE +12.38% — $3.79
+  ▲ XMR +7.21% — $318.81
+  ▲ BCH +5.58% — $188.38
+
+Top losers 24h:
+  ▼ ALGO -16.18% — $0.11
+  ▼ STRK -14.93% — $0.06
+  ▼ ARB -7.56% — $0.11
+  ▼ ZEC -6.48% — $778.32
+  ▼ NEAR -6.16% — $2.79
+```
+
+### 3. Global metrics — `GET /v1/global-metrics/quotes/latest`
+
+Hasil live `/market`:
+
+```
+Kondisi pasar (CoinMarketCap):
+Total market cap: $1.74T
+Volume 24h: $92.19B
+Dominasi BTC: 55.4% | ETH: 10.4%
+```
+
+Catatan bentuk respons: `btc_dominance`/`eth_dominance` berada di level `data`,
+bukan di dalam `data.quote.USD` — mudah terlewat dan menghasilkan `NaN%`
+kalau dibaca dari path yang salah.
 
 ## Arsitektur
 
@@ -132,29 +131,34 @@ kompleks (scene, middleware), tapi itu overhead yang tidak dibutuhkan di sini.
 
 ## What the API made possible / where it got in the way
 
-> **DRAFT — akan dilengkapi setelah API key didapat dan dicoba langsung.**
-> Catatan di bawah ini jujur dari yang diketahui dari dokumentasi CMC saat repo dibuat.
+> Diperbarui 7 Des 2026 setelah uji live dengan key sungguhan. Catatan di bawah
+> adalah temuan nyata dari integrasi, bukan dari dokumentasi saja.
 
 **Yang API mudahkan:**
 - Satu endpoint `quotes/latest` sudah memberi harga + 24h % + market cap + volume
   sekaligus — agen tidak perlu gabung banyak sumber untuk satu jawaban `/price`.
-- `listings/latest` dengan `sort=percent_change_24h` membuat `/movers` jadi satu
-  panggilan, tanpa perlu ambil semua coin lalu sort sendiri di kode.
 - `global-metrics/quotes/latest` memberi total market cap + dominasi BTC dalam
   satu respons — `/market` jadi murah (1 credit).
 - Format respons konsisten (`status.error_code`, `data`, `quote.USD`) sehingga
   satu helper `request()` cukup untuk semua endpoint.
 
-**Di mana API menghambat / yang masih harus diuji:**
-- (DRAFT) Belum teruji: limit rate Startup tier vs kebutuhan watch per menit —
-  watch cek tiap 60 detik, perlu dipastikan tidak kena 429 saat memantau banyak simbol.
-- (DRAFT) Belum teruji: apakah simbol kecil yang user pantau (mis. PULSE, IDTD,
-  MAOAI, PRINTER) tersedia di `quotes/latest` dan seberapa segar datanya.
-- (DRAFT) Belum teruji: error handling untuk simbol tidak dikenal — apakah API
-  mengembalikan error_code yang jelas atau data kosong.
-- (DRAFT) Tidak ada endpoint fear/greed di CMC — kalau mau tampil di `/market`,
-  perlu sumber lain atau dihapus dari fitur.
-- Daftar ini akan diperbarui dengan bukti nyata (kode + respons) setelah key ada.
+**Di mana API menghambat (temuan uji live):**
+- **Versi endpoint tidak seragam.** Kode awal memakai `/v2/...` untuk semua
+  endpoint; uji live menunjukkan `listings` dan `global-metrics` v2 menjawab
+  404, dan `quotes` v2 mengembalikan array per simbol (bukan objek) sehingga
+  parser v1 gagal. Perbaikan: semua endpoint memakai `/v1/...`.
+- **Sort server-side by `percent_change_24h` menyesatkan.** `listings` yang
+  diurutkan by persen mengembalikan microcap tidak likuid (+24.242% untuk coin
+  berharga nyaris nol) dan "losers"-nya pun masih positif. Perbaikan: ambil
+  100 coin terlikuid by market cap, urutkan client-side.
+- **Field dominasi di level `data`.** `btc_dominance` tidak berada di
+  `data.quote.USD`; membaca dari path yang salah menghasilkan `NaN%` diam-diam.
+- **Harga sub-sen butuh presisi adaptif.** Format 2 desimal menampilkan `$0`
+  untuk coin seperti PEPE; formatter kini memakai presisi signifikan untuk
+  harga < $0.01.
+- Belum teruji tuntas: perilaku 429 saat watch memantau banyak simbol tiap
+  60 detik di tier Basic (50 req/menit) — watch menggabungkan simbol dalam
+  satu panggilan `quotes` untuk menekan jumlah request.
 
 ## Rencana demo video (~2 menit)
 
